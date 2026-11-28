@@ -1,6 +1,6 @@
 import { Composition } from "remotion";
-import { VZSTONE, VZSTONE_FPS, VZSTONE_FRAMES } from "./vzstone/Stone";
+import { VZ02LOOK, VZ02LOOK_FPS, VZ02LOOK_FRAMES } from "./vz02/Video";
 
 export const RemotionRoot: React.FC = () => (
-  <Composition id="VZSTONE-Silent" component={VZSTONE} durationInFrames={VZSTONE_FRAMES} fps={VZSTONE_FPS} width={1080} height={1920} defaultProps={{ silent: true }} />
+  <Composition id="VZ02LOOK-Silent" component={VZ02LOOK} durationInFrames={VZ02LOOK_FRAMES} fps={VZ02LOOK_FPS} width={1920} height={1080} defaultProps={{ silent: true }} />
 );
