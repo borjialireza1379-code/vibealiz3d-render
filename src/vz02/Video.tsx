@@ -19,7 +19,8 @@ export const VZ02_FPS = FPS;
 export const VZ02_FRAMES = FRAMES;
 const mid = (k: number, u = 0.4) => SPANS[k].start + (SPANS[k].end - SPANS[k].start) * u;
 /** check stills: the first frame, a few worlds, the subscribe stomp and the outro */
-export const LOOK_T = [0, mid(0), mid(2), mid(5), CTA_HIT.t + 0.3, mid(11, 0.7), FINAL_HIT.t + 3];
+export const LOOK_T = [0, mid(0), mid(2), mid(3), CTA_HIT.t + 0.3, mid(SONGS.length - 1, 0.7), FINAL_HIT.t + 3];
+const NS = SONGS.length;
 
 const WALL_Z = -1.9;
 const V3 = THREE.Vector3;
@@ -451,7 +452,7 @@ function buildAssets(): Assets {
       }
     }),
   );
-  const can = SONGS[3].colors.map((col, k) =>
+  const can = (SONGS.find((s) => s.pad === "can") ?? SONGS[0]).colors.map((col, k) =>
     tex(512, 256, (g) => {
       g.fillStyle = col;
       g.fillRect(0, 0, 512, 256);
@@ -1547,10 +1548,10 @@ const Intro: React.FC<{ t: number }> = ({ t }) => {
   return (
     <AbsoluteFill style={{ alignItems: "center", paddingTop: 70 }}>
       <div style={{ transform: `scale(${1 + 0.025 * beat})`, display: "flex", flexDirection: "column", alignItems: "center", gap: 22 }}>
-        <Ransom text="GUESS ALL 12" size={84} seed={3} fall={fall} />
+        <Ransom text={`GUESS ALL ${NS}`} size={84} seed={3} fall={fall} />
         <Ransom text="PUNK SONGS" size={168} seed={7} fall={fall - 0.08} />
         <div style={{ opacity: tapeA, marginTop: 8 }}>
-          <Tape text="ONLY REAL PUNKS GET 12/12" color="#ff2e88" ink="#111" size={46} rot={-2.5} />
+          <Tape text={`ONLY REAL PUNKS GET ${NS}/${NS}`} color="#ff2e88" ink="#111" size={46} rot={-2.5} />
         </div>
       </div>
     </AbsoluteFill>
@@ -1572,7 +1573,7 @@ const Outro: React.FC<{ t: number }> = ({ t }) => {
           <Ransom text="DID YOU GET?" size={110} seed={13} />
         </div>
         <div style={{ transform: `scale(${pop(0.45)})`, transformOrigin: "left center", marginTop: 14 }}>
-          <Tape text="COMMENT YOUR SCORE  __ / 12" color="#ffd21f" size={46} rot={-1.5} />
+          <Tape text={`COMMENT YOUR SCORE  __ / ${NS}`} color="#ffd21f" size={46} rot={-1.5} />
         </div>
         <div style={{ transform: `scale(${pop(0.75)})`, transformOrigin: "left center" }}>
           <Tape text="SUBSCRIBE FOR PART 2" color="#ff2b2b" ink="#fff" size={40} rot={1.5} font="VzAnton" />

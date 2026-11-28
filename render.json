@@ -1,8 +1,11 @@
 {
- "comp": "VZ02LOOK-Silent",
- "audio": "public/vz02/silence.wav",
- "name": "vz02-look3",
- "at": "2026-11-28T17:53:14.090Z",
+ "comp": "VZ02-Silent",
+ "audio": "public/vz02/mix-norm.wav",
+ "name": "vz02-final",
+ "at": "2026-11-28T18:14:47.682Z",
  "gl": "swangle",
- "crf": 10
+ "chunks": 20,
+ "height": 1440,
+ "crf": 25,
+ "tune": "animation"
 }
