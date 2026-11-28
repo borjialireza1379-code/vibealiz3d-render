@@ -1284,15 +1284,6 @@ const SIGNS = SONGS.map((s, k) => {
   const y = hs.reduce((a, h) => a + h.y, 0) / hs.length + 1.95;
   return { x, y, k };
 });
-const trackYAt = (x: number) => {
-  let best = HITS[0];
-  for (const h of HITS) if (Math.abs(h.x - x) < Math.abs(best.x - x)) best = h;
-  return best.y;
-};
-const BULBS = Array.from({ length: Math.ceil((FINAL_HIT.x + 16) / 5.5) }, (_, n) => {
-  const x = -6 + n * 5.5 + hash(n + 40) * 1.6;
-  return { x, y: trackYAt(x) + 2.5 + hash(n + 41) * 0.6, z: WALL_Z + 0.8 + hash(n + 42) * 0.5, ph: hash(n + 43) * 6 };
-});
 
 export const Scene: React.FC<{ t: number }> = ({ t }) => {
   const c = trackAt(t);
@@ -1362,19 +1353,6 @@ export const Scene: React.FC<{ t: number }> = ({ t }) => {
           </mesh>
         );
       })}
-      {BULBS.filter((b) => near(b.x, 12)).map((b, j) => (
-        <group key={`b${j}`} position={[b.x, b.y + 5, b.z]} rotation={[0, 0, 0.04 * Math.sin(t * 1.3 + b.ph)]}>
-          <mesh geometry={GEO.cord} position={[0, -2.5, 0]}>
-            <meshStandardMaterial color="#1a1a1a" />
-          </mesh>
-          <mesh geometry={GEO.bulbCap} position={[0, -5, 0]}>
-            <Phys color="#2b2b2e" metal={0.8} rough={0.4} />
-          </mesh>
-          <mesh geometry={GEO.bulb} position={[0, -5.08, 0]}>
-            <Glow color="#ffcf8a" k={2.6} />
-          </mesh>
-        </group>
-      ))}
       {near(LAUNCH_HIT.x, 14) && <IntroStack t={t} />}
       {HITS.map((hh, idx) => {
         if (!near(hh.x, 12)) return null;
@@ -1468,20 +1446,34 @@ const Tape: React.FC<{ text: string; color?: string; ink?: string; size?: number
   </span>
 );
 
+// long titles break into two lines at the space nearest the middle
+const lines = (title: string) => {
+  if (title.length <= 16) return [title];
+  let best = -1;
+  for (let i = 0; i < title.length; i++) if (title[i] === " " && (best < 0 || Math.abs(i - title.length / 2) < Math.abs(best - title.length / 2))) best = i;
+  return best < 0 ? [title] : [title.slice(0, best), title.slice(best + 1)];
+};
 const Tiles: React.FC<{ title: string; t: number; reveal: number; seed: number }> = ({ title, t, reveal, seed }) => {
-  const size = Math.min(60, Math.floor(1200 / title.length));
+  const ls = lines(title);
+  const size = Math.min(58, Math.floor(1000 / Math.max(...ls.map((l) => l.length))));
+  let n = 0;
   return (
-    <div style={{ display: "flex", gap: Math.max(3, size * 0.1), marginTop: 18, alignItems: "center", filter: "drop-shadow(3px 5px 0 rgba(0,0,0,0.55))" }}>
-      {[...title].map((ch, i) => {
-        if (ch === " ") return <span key={i} style={{ width: size * 0.36 }} />;
-        const k = interpolate(t, [reveal + i * 0.035, reveal + i * 0.035 + 0.16], [0, 1], clamp01);
-        const shown = k > 0.5;
-        return (
-          <span key={i} style={{ display: "inline-block", transform: `scaleY(${Math.abs(1 - 2 * k)})` }}>
-            {shown ? <Letter ch={ch} i={i} seed={seed} size={size} /> : <Letter ch="?" i={i} seed={seed} size={size} style={{ background: "#1b1a1f", color: "#8a8494" }} />}
-          </span>
-        );
-      })}
+    <div style={{ display: "flex", flexDirection: "column", gap: size * 0.28, marginTop: 18, filter: "drop-shadow(3px 5px 0 rgba(0,0,0,0.55))" }}>
+      {ls.map((line, li) => (
+        <div key={li} style={{ display: "flex", gap: Math.max(3, size * 0.1), alignItems: "center" }}>
+          {[...line].map((ch, j) => {
+            const i = n++;
+            if (ch === " ") return <span key={j} style={{ width: size * 0.36 }} />;
+            const k = interpolate(t, [reveal + i * 0.035, reveal + i * 0.035 + 0.16], [0, 1], clamp01);
+            const shown = k > 0.5;
+            return (
+              <span key={j} style={{ display: "inline-block", transform: `scaleY(${Math.abs(1 - 2 * k)})` }}>
+                {shown ? <Letter ch={ch} i={i} seed={seed} size={size} /> : <Letter ch="?" i={i} seed={seed} size={size} style={{ background: "#1b1a1f", color: "#8a8494" }} />}
+              </span>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 };
@@ -1520,7 +1512,7 @@ const Countdown: React.FC<{ t: number; s: (typeof SPANS)[number]; accent: string
 // progress: one guitar pick per song
 const PICK = "M14 1 C24 1 29 6 27 14 C25 23 18 32 14 35 C10 32 3 23 1 14 C-1 6 4 1 14 1 Z";
 const Picks: React.FC<{ k: number; t: number }> = ({ k, t }) => (
-  <div style={{ position: "absolute", top: 54, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 12, alignItems: "center" }}>
+  <div style={{ position: "absolute", top: 86, right: 236, display: "flex", gap: 10, alignItems: "center" }}>
     {SONGS.map((s, i) => {
       const cur = i === k;
       const done = i < k || (cur && t >= SPANS[i].reveal);
