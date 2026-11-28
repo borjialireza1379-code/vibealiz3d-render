@@ -71,7 +71,7 @@ const fitFont = (g: Ctx, text: string, family: string, size: number, maxW: numbe
   return s;
 };
 
-const PAPERS = ["#ece6d6", "#efe9da", "#f2d43a", "#ff6fae", "#8fd8ff", "#d6d0c0", "#b8f27a", "#ece6d6"];
+const PAPERS = ["#d9d3c3", "#cfc9b9", "#e2dccc", "#c4beaf"]; // plain xerox paper only (bright flyers stole the eye)
 const SPRAY = ["#ff2e88", "#2ee6ff", "#9dff2e", "#ffd21f", "#ff7a1f", "#b06bff", "#f4f1ea"];
 const HEADS = ["GIG", "LOUD!", "NO RULES", "ALL AGES", "TONITE", "D.I.Y.", "RIOT", "FREE SHOW", "MOSH PIT", "BAND WANTED", "NOISE", "STAGE DIVE"];
 const SUBS = [
@@ -81,7 +81,7 @@ const SUBS = [
   ["FRI · DOORS 8", "LOUD FAST RULES"],
 ];
 const SLOGANS = ["PUNK'S NOT DEAD", "LOUD FAST RULES", "DIY OR DIE", "TURN IT UP", "NO RULES", "STAGE DIVE", "OI! OI! OI!", "NOISE NOT WAR"];
-const STICKS = ["OI!", "XXX", "777", "!!!", "DIY", "#1", "NO", "SK8", "★", "A"];
+const STICKS = ["OI!", "XXX", "777", "!!!", "DIY", "#1", "NO", "SK8", "X", "A"];
 
 const WALL_W = 32, WALL_H = 16; // world units one wall texture covers (it repeats)
 function drawWall(g: Ctx, W: number, H: number, seed: number) {
@@ -186,11 +186,12 @@ function drawWall(g: Ctx, W: number, H: number, seed: number) {
       });
     }
   };
-  poster(9);
-  // stickers
-  for (let i = 0; i < 80; i++) {
+  poster(3);
+  // stickers (a few: the wall stays calm so the eye stays on the ball and its path)
+  for (let i = 0; i < 12; i++) {
     const x = r() * W, y = r() * H, s = (0.22 + r() * 0.34) * 128, rot = (r() - 0.5) * 0.9;
-    const bg = pick(SPRAY), round = r() < 0.35, txt = pick(STICKS), dark = r() < 0.5;
+    // no off-white round stickers: on the dark wall they read as a second ball
+    const round = r() < 0.35, bg = round ? pick(SPRAY.slice(0, 6)) : pick(SPRAY), txt = pick(STICKS), dark = r() < 0.5;
     place(x, y, s, (X, Y) => {
       g.save();
       g.translate(X, Y);
@@ -214,8 +215,8 @@ function drawWall(g: Ctx, W: number, H: number, seed: number) {
     });
   }
   // spray tags with drips
-  for (let i = 0; i < 9; i++) {
-    const x = r() * W, y = r() * H, sc = 0.8 + r() * 0.9, col = pick(SPRAY), s = 1 + Math.floor(r() * 1e6);
+  for (let i = 0; i < 2; i++) {
+    const x = r() * W, y = r() * H, sc = 0.7 + r() * 0.5, col = pick(SPRAY), s = 1 + Math.floor(r() * 1e6);
     place(x, y, 420 * sc, (X, Y) => {
       const lr = rng(s);
       g.save();
@@ -233,18 +234,16 @@ function drawWall(g: Ctx, W: number, H: number, seed: number) {
         g.moveTo(pts[0][0], pts[0][1]);
         for (let k = 1; k < pts.length - 1; k++) g.quadraticCurveTo(pts[k][0], pts[k][1] - 60 * sc * (k % 2 ? 1 : -1), (pts[k][0] + pts[k + 1][0]) / 2, (pts[k][1] + pts[k + 1][1]) / 2);
       };
+      // matte, half-faded paint (no glow: glowing tags read like neon and pull the eye off the ball)
       g.strokeStyle = col;
-      g.globalAlpha = 0.16;
-      g.lineWidth = 46 * sc;
+      g.globalAlpha = 0.06;
+      g.lineWidth = 40 * sc;
       path();
       g.stroke();
-      g.globalAlpha = 1;
-      g.shadowColor = col;
-      g.shadowBlur = 10;
-      g.lineWidth = 17 * sc;
+      g.globalAlpha = 0.42;
+      g.lineWidth = 15 * sc;
       path();
       g.stroke();
-      g.shadowBlur = 0;
       g.fillStyle = col;
       for (let k = 0; k < 5; k++) {
         const p = pts[1 + Math.floor(lr() * (pts.length - 2))], dx = (lr() - 0.5) * 20, len = (30 + lr() * 120) * sc;
@@ -256,8 +255,8 @@ function drawWall(g: Ctx, W: number, H: number, seed: number) {
       g.restore();
     });
   }
-  // circle-A and stars
-  for (let i = 0; i < 4; i++) {
+  // one circle-A
+  for (let i = 0; i < 1; i++) {
     const x = r() * W, y = r() * H, R = 70 + r() * 70, col = pick(SPRAY), rot = (r() - 0.5) * 0.5;
     place(x, y, R * 1.3, (X, Y) => {
       g.save();
@@ -265,8 +264,7 @@ function drawWall(g: Ctx, W: number, H: number, seed: number) {
       g.rotate(rot);
       g.strokeStyle = col;
       g.lineCap = "round";
-      g.shadowColor = col;
-      g.shadowBlur = 8;
+      g.globalAlpha = 0.4;
       g.lineWidth = R * 0.13;
       g.beginPath();
       g.arc(0, 0, R, 0, Math.PI * 2);
@@ -282,7 +280,7 @@ function drawWall(g: Ctx, W: number, H: number, seed: number) {
     });
   }
   // stencil slogans (sprayed through a stencil: speckled, with bridges)
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 2; i++) {
     const text = pick(SLOGANS), size = 90 + r() * 70, col = pick(SPRAY), rot = (r() - 0.5) * 0.12, x = r() * W, y = r() * H, s = 1 + Math.floor(r() * 1e6);
     const layer = canvas(Math.ceil(size * text.length * 0.62 + 60), Math.ceil(size * 1.35), (lg, lw, lh) => {
       const lr = rng(s);
@@ -299,12 +297,14 @@ function drawWall(g: Ctx, W: number, H: number, seed: number) {
       g.save();
       g.translate(X, Y);
       g.rotate(rot);
-      g.globalAlpha = 0.86;
+      g.globalAlpha = 0.38;
       g.drawImage(layer, -layer.width / 2, -layer.height / 2);
       g.restore();
     });
   }
-  poster(4); // a few flyers pasted over the tags
+  // push the whole wall back: darker and lower in contrast than the props in front of it
+  g.fillStyle = "rgba(10,9,12,0.38)";
+  g.fillRect(0, 0, W, H);
   // dust
   for (let i = 0; i < 2600; i++) {
     g.fillStyle = `rgba(255,255,255,${0.02 + r() * 0.05})`;
@@ -1348,8 +1348,8 @@ export const Scene: React.FC<{ t: number }> = ({ t }) => {
       {SIGNS.filter((s) => near(s.x, 13)).map((s) => {
         const flick = hash(Math.floor(t * 12) + s.k * 31) < 0.05 ? 0.25 : 1;
         return (
-          <mesh key={`n${s.k}`} geometry={GEO.plane} position={[s.x, s.y, WALL_Z + 0.05]} scale={[3.0, 0.94, 1]}>
-            <meshBasicMaterial map={A.neon[s.k]} color={new THREE.Color("#ffffff").multiplyScalar(1.7 * flick)} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+          <mesh key={`n${s.k}`} geometry={GEO.plane} position={[s.x, s.y + 0.3, WALL_Z + 0.05]} scale={[2.4, 0.75, 1]}>
+            <meshBasicMaterial map={A.neon[s.k]} color={new THREE.Color("#ffffff").multiplyScalar(1.2 * flick)} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
           </mesh>
         );
       })}
@@ -1620,7 +1620,7 @@ const Hud: React.FC<{ t: number }> = ({ t }) => {
 
 // a static xerox grain over everything (no per-frame noise: keeps the file small)
 const Grain: React.FC = () => (
-  <AbsoluteFill style={{ pointerEvents: "none", mixBlendMode: "overlay", opacity: 0.16 }}>
+  <AbsoluteFill style={{ pointerEvents: "none", mixBlendMode: "overlay", opacity: 0.1 }}>
     <svg width="100%" height="100%">
       <filter id="grain">
         <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} seed={9} stitchTiles="stitch" />
